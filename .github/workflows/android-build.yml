@@ -79,6 +79,19 @@ jobs:
             audit-tests/WifiSecurityChecksTest.java
           java -cp "$output_dir" ai.codeshield.WifiSecurityChecksTest
 
+      - name: Run standalone offline code analyzer tests
+        id: offline-analyzer-tests
+        continue-on-error: true
+        working-directory: android
+        run: |
+          set -euo pipefail
+          output_dir="$RUNNER_TEMP/codeshield-offline-analyzer-tests"
+          mkdir -p "$output_dir"
+          javac -d "$output_dir" \
+            app/src/main/java/ai/codeshield/OfflineCodeAnalyzer.java \
+            audit-tests/OfflineCodeAnalyzerTest.java
+          java -cp "$output_dir" ai.codeshield.OfflineCodeAnalyzerTest
+
       - name: Prepare optional release signing
         id: signing
         shell: bash
@@ -153,6 +166,7 @@ jobs:
         env:
           BACKEND_TEST_STATUS: ${{ steps.backend-tests.outcome }}
           WIFI_TEST_STATUS: ${{ steps.wifi-tests.outcome }}
+          OFFLINE_ANALYZER_TEST_STATUS: ${{ steps.offline-analyzer-tests.outcome }}
           ANDROID_TEST_STATUS: ${{ steps.android-tests.outcome }}
           DEBUG_BUILD_STATUS: ${{ steps.debug-apk.outcome }}
           RELEASE_APK_STATUS: ${{ steps.release-apk.outcome }}
@@ -171,6 +185,7 @@ jobs:
             echo "Android SDK: ${ANDROID_HOME:-not configured}"
             echo "Backend tests: ${BACKEND_TEST_STATUS:-not run}"
             echo "Wi-Fi audit tests: ${WIFI_TEST_STATUS:-not run}"
+            echo "Offline analyzer tests: ${OFFLINE_ANALYZER_TEST_STATUS:-not run}"
             echo "Android unit tests: ${ANDROID_TEST_STATUS:-not run}"
             echo "Debug APK build: ${DEBUG_BUILD_STATUS:-not run}"
             echo "Release APK build: ${RELEASE_APK_STATUS:-not run}"
@@ -183,8 +198,9 @@ jobs:
               echo "Required secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD"
             fi
             echo
-            echo "Generated Android files:"
-            find android/app/build/outputs -type f \( -name '*.apk' -o -name '*.aab' \) -print 2>/dev/null || true
+            echo "Generated Android files and exact sizes:"
+            find android/app/build/outputs -type f \( -name '*.apk' -o -name '*.aab' \) \
+              -printf '%p %s bytes\n' 2>/dev/null || true
           } | tee artifacts/android-build-report.txt >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK, AAB, report and generated Wrapper
@@ -217,6 +233,7 @@ jobs:
         run: |
           if [[ "${{ steps.backend-tests.outcome }}" != "success" ||
                 "${{ steps.wifi-tests.outcome }}" != "success" ||
+                "${{ steps.offline-analyzer-tests.outcome }}" != "success" ||
                 "${{ steps.android-tests.outcome }}" != "success" ||
                 "${{ steps.debug-apk.outcome }}" != "success" ||
                 "${{ steps.release-apk.outcome }}" != "success" ||

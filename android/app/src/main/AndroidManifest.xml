@@ -27,5 +27,8 @@
         <activity
             android:name=".WifiRealActivity"
             android:exported="false" />
+        <activity
+            android:name=".SecurityCenterActivity"
+            android:exported="false" />
     </application>
 </manifest>

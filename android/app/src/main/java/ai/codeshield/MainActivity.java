@@ -191,6 +191,9 @@ public final class MainActivity extends Activity {
         content.addView(text("Onadja production.BF", 11, MUTED));
         content.addView(text("Bonjour, " + email, 16, MUTED));
         content.addView(text("Analyser un projet", 25, TEXT));
+        Button securityCenter = button("Centre de sécurité · analyse hors ligne, règles et laboratoires");
+        content.addView(securityCenter);
+        securityCenter.setOnClickListener(v -> startActivity(new Intent(this, SecurityCenterActivity.class)));
         Button wifiScanner = button("WIFI REAL CODE · Scanner les réseaux proches");
         content.addView(wifiScanner);
         wifiScanner.setOnClickListener(v -> startActivity(new Intent(this, WifiRealActivity.class)));
