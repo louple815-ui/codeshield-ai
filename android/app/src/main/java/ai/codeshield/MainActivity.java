@@ -6,10 +6,12 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -34,10 +36,10 @@ import javax.net.ssl.SSLHandshakeException;
 
 public final class MainActivity extends Activity {
     private static final int PICK_ZIP = 71;
-    private static final int BG = Color.rgb(11, 16, 23);
-    private static final int PANEL = Color.rgb(17, 25, 35);
-    private static final int TEXT = Color.rgb(234, 240, 246);
-    private static final int MUTED = Color.rgb(145, 160, 176);
+    private static final int BG = Color.BLACK;
+    private static final int PANEL = Color.rgb(16, 16, 16);
+    private static final int TEXT = Color.WHITE;
+    private static final int MUTED = Color.rgb(166, 166, 166);
     private static final int ACCENT = Color.rgb(57, 255, 20);
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private LinearLayout root;
@@ -122,9 +124,16 @@ public final class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         LinearLayout card = newColumn();
         card.setBackgroundColor(PANEL);
-        TextView brand = text("◈  CodeShield AI", 20, ACCENT);
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.onadja_logo);
+        logo.setContentDescription("Logo Onadja production.BF : loup vert et signature");
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(-1, dp(178));
+        logoParams.bottomMargin = dp(8);
+        card.addView(logo, logoParams);
+        TextView brand = text("CodeShield AI", 20, ACCENT);
+        brand.setGravity(Gravity.CENTER);
         card.addView(brand);
-        card.addView(text("Onadja production.BF", 11, MUTED));
         card.addView(text("SÉCURITÉ DU CODE · EN LOCAL", 11, ACCENT));
         card.addView(text(registerMode ? "Créez votre espace." : "Protégez votre code.", 28, TEXT));
         card.addView(text("Analysez vos projets et examinez chaque résultat avant d’agir.", 15, MUTED));
@@ -187,8 +196,22 @@ public final class MainActivity extends Activity {
         root = newColumn();
         ScrollView scroll = new ScrollView(this);
         LinearLayout content = newColumn();
-        content.addView(text("◈  CodeShield AI", 20, ACCENT));
-        content.addView(text("Onadja production.BF", 11, MUTED));
+        LinearLayout brandRow = new LinearLayout(this);
+        brandRow.setOrientation(LinearLayout.HORIZONTAL);
+        brandRow.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.onadja_logo);
+        logo.setContentDescription("Logo Onadja production.BF");
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        brandRow.addView(logo, new LinearLayout.LayoutParams(dp(82), dp(82)));
+        LinearLayout brandText = new LinearLayout(this);
+        brandText.setOrientation(LinearLayout.VERTICAL);
+        TextView appName = text("CodeShield AI", 20, ACCENT);
+        appName.setTypeface(appName.getTypeface(), android.graphics.Typeface.BOLD);
+        brandText.addView(appName);
+        brandText.addView(text("Onadja production.BF", 11, MUTED));
+        brandRow.addView(brandText);
+        content.addView(brandRow);
         content.addView(text("Bonjour, " + email, 16, MUTED));
         content.addView(text("Analyser un projet", 25, TEXT));
         Button securityCenter = button("Centre de sécurité · analyse hors ligne, règles et laboratoires");
@@ -475,7 +498,11 @@ public final class MainActivity extends Activity {
     }
 
     private int dp(int value) {
-        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+        return (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP,
+                value,
+                getResources().getDisplayMetrics()
+        );
     }
 
     @Override

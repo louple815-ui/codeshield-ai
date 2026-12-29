@@ -201,6 +201,11 @@ jobs:
             echo "Generated Android files and exact sizes:"
             find android/app/build/outputs -type f \( -name '*.apk' -o -name '*.aab' \) \
               -printf '%p %s bytes\n' 2>/dev/null || true
+            echo
+            echo "Onadja logo, wolf, and launcher source resources:"
+            find android/app/src/main/res -type f \
+              \( -name 'onadja_*.png' -o -name 'ic_launcher*' -o -name 'brand_*.xml' \) \
+              -printf '%p %s bytes\n' | sort
           } | tee artifacts/android-build-report.txt >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK, AAB, report and generated Wrapper

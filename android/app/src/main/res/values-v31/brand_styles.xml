@@ -1,0 +1,12 @@
+<resources>
+    <style name="CodeShieldSplashTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/onadja_black</item>
+        <item name="android:statusBarColor">@color/onadja_black</item>
+        <item name="android:navigationBarColor">@color/onadja_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowSplashScreenBackground">@color/onadja_black</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenAnimationDuration">800</item>
+    </style>
+</resources>

@@ -34,10 +34,10 @@ import java.util.Locale;
 
 public final class WifiRealActivity extends Activity {
     private static final int REQUEST_WIFI_PERMISSIONS = 810;
-    private static final int BG = Color.rgb(11, 16, 23);
-    private static final int PANEL = Color.rgb(17, 25, 35);
-    private static final int TEXT = Color.rgb(234, 240, 246);
-    private static final int MUTED = Color.rgb(145, 160, 176);
+    private static final int BG = Color.BLACK;
+    private static final int PANEL = Color.rgb(16, 16, 16);
+    private static final int TEXT = Color.WHITE;
+    private static final int MUTED = Color.rgb(166, 166, 166);
     private static final int ACCENT = Color.rgb(57, 255, 20);
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final List<WifiSecurityChecks.AccessPoint> accessPoints = new ArrayList<>();
