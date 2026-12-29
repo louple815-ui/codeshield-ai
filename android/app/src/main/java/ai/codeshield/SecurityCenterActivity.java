@@ -144,12 +144,12 @@ public final class SecurityCenterActivity extends Activity {
             try {
                 List<OfflineCodeAnalyzer.Finding> findings = OfflineCodeAnalyzer.analyze(path, source);
                 String report = formatFindings(findings);
+                String completedReport = findings.size() == OfflineCodeAnalyzer.MAX_FINDINGS
+                        ? report + "\n\nAu plus 200 résultats sont affichés; cette limite a peut-être été atteinte."
+                        : report;
                 runOnUiThread(() -> {
                     if (target != resultView) return;
-                    if (findings.size() == OfflineCodeAnalyzer.MAX_FINDINGS) {
-                        report += "\n\nAu plus 200 résultats sont affichés; cette limite a peut-être été atteinte.";
-                    }
-                    target.setText(report);
+                    target.setText(completedReport);
                 });
             } catch (RuntimeException exception) {
                 runOnUiThread(() -> {
