@@ -2,7 +2,6 @@ plugins {
     id "com.android.application"
 }
 
-def wifiAuditAssetDir = layout.buildDirectory.dir("generated/wifiAuditAssets")
 def releaseKeystore = System.getenv("CODESHIELD_RELEASE_KEYSTORE")
 def releaseStorePassword = System.getenv("CODESHIELD_RELEASE_STORE_PASSWORD")
 def releaseKeyAlias = System.getenv("CODESHIELD_RELEASE_KEY_ALIAS")
@@ -12,11 +11,6 @@ def releaseSigningReady = releaseKeystore &&
         releaseStorePassword &&
         releaseKeyAlias &&
         releaseKeyPassword
-
-tasks.register("copyWifiAuditSource", Copy) {
-    from("src/main/java/ai/codeshield/WifiSecurityChecks.java")
-    into(wifiAuditAssetDir)
-}
 
 android {
     namespace "ai.codeshield"
@@ -51,10 +45,6 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    sourceSets {
-        main.assets.srcDir(wifiAuditAssetDir)
-    }
-
     buildTypes {
         release {
             if (releaseSigningReady) {
@@ -63,8 +53,4 @@ android {
             minifyEnabled false
         }
     }
-}
-
-tasks.named("preBuild").configure {
-    dependsOn("copyWifiAuditSource")
 }
