@@ -259,6 +259,23 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/favicon.ico":
             self._headers(204, "image/x-icon", 0)
             return
+        if path == "/api/health":
+            try:
+                with connect() as db:
+                    db.execute("SELECT 1").fetchone()
+            except sqlite3.Error:
+                self._send(503, {"status": "unavailable", "service": "codeshield-api"})
+                return
+            self._send(
+                200,
+                {
+                    "status": "ok",
+                    "service": "codeshield-api",
+                    "apiVersion": "0.1",
+                    "timestamp": int(time.time()),
+                },
+            )
+            return
         if not path.startswith("/api/"):
             self._serve_static(path)
             return

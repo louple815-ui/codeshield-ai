@@ -38,7 +38,7 @@ public final class WifiRealActivity extends Activity {
     private static final int PANEL = Color.rgb(17, 25, 35);
     private static final int TEXT = Color.rgb(234, 240, 246);
     private static final int MUTED = Color.rgb(145, 160, 176);
-    private static final int ACCENT = Color.rgb(101, 228, 181);
+    private static final int ACCENT = Color.rgb(57, 255, 20);
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final List<WifiSecurityChecks.AccessPoint> accessPoints = new ArrayList<>();
     private WifiManager wifiManager;

@@ -1,3 +1,5 @@
+import java.net.URI
+
 plugins {
     id "com.android.application"
 }
@@ -11,6 +13,21 @@ def releaseSigningReady = releaseKeystore &&
         releaseStorePassword &&
         releaseKeyAlias &&
         releaseKeyPassword
+def apiBaseUrl = providers.gradleProperty("apiBaseUrl")
+        .getOrElse("http://10.0.2.2:8080")
+        .trim()
+        .replaceAll(/\/+$/, "")
+URI apiUri
+try {
+    apiUri = new URI(apiBaseUrl)
+} catch (Exception exception) {
+    throw new GradleException("apiBaseUrl must be a valid absolute URL.", exception)
+}
+if (!(apiUri.scheme in ["http", "https"]) || apiUri.host == null
+        || apiUri.rawUserInfo != null || apiUri.rawQuery != null || apiUri.rawFragment != null
+        || !(apiUri.path in ["", "/"])) {
+    throw new GradleException("apiBaseUrl must be an http(s) origin without credentials, query, fragment, or path.")
+}
 
 android {
     namespace "ai.codeshield"
@@ -33,7 +50,7 @@ android {
         targetSdk 36
         versionCode 1
         versionName "0.1.0"
-        buildConfigField "String", "API_BASE_URL", "\"${providers.gradleProperty('apiBaseUrl').getOrElse('http://10.0.2.2:8080')}\""
+        buildConfigField "String", "API_BASE_URL", "\"${apiBaseUrl}\""
     }
 
     buildFeatures {

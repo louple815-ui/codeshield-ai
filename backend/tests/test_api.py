@@ -111,6 +111,33 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(status, 401)
         self.assertIn("Authentification", response["error"])
 
+    def test_health_endpoint_is_public_and_checks_database(self):
+        status, response = self.call("/api/health")
+        self.assertEqual(status, 200)
+        self.assertEqual(response["status"], "ok")
+        self.assertEqual(response["service"], "codeshield-api")
+        self.assertIn("timestamp", response)
+
+    def test_logout_revokes_the_server_session(self):
+        _, account = self.call(
+            "/api/auth/register",
+            "POST",
+            {"email": "logout@example.test", "password": "un mot de passe solide"},
+        )
+        status, login = self.call(
+            "/api/auth/login",
+            "POST",
+            {"email": "logout@example.test", "password": "un mot de passe solide"},
+        )
+        self.assertEqual(status, 200)
+        self.assertNotEqual(account["token"], login["token"])
+        account = login
+        status, response = self.call("/api/auth/logout", "POST", {}, account["token"])
+        self.assertEqual(status, 200)
+        self.assertTrue(response["ok"])
+        status, response = self.call("/api/projects", token=account["token"])
+        self.assertEqual(status, 401)
+
     def test_zip_import_scans_files_and_rejects_traversal(self):
         _, account = self.call(
             "/api/auth/register",

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -23,9 +24,13 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import javax.net.ssl.SSLHandshakeException;
 
 public final class MainActivity extends Activity {
     private static final int PICK_ZIP = 71;
@@ -33,7 +38,7 @@ public final class MainActivity extends Activity {
     private static final int PANEL = Color.rgb(17, 25, 35);
     private static final int TEXT = Color.rgb(234, 240, 246);
     private static final int MUTED = Color.rgb(145, 160, 176);
-    private static final int ACCENT = Color.rgb(101, 228, 181);
+    private static final int ACCENT = Color.rgb(57, 255, 20);
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private LinearLayout root;
     private String token;
@@ -46,10 +51,27 @@ public final class MainActivity extends Activity {
     private EditText codeInput;
     private TextView statusText;
     private ProgressBar progressBar;
+    private Button connectionButton;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        try {
+            JSONObject storedSession = SessionStore.load(this);
+            if (storedSession != null) {
+                token = storedSession.getString("token");
+                email = storedSession.getString("email");
+                showDashboard();
+                return;
+            }
+        } catch (Exception exception) {
+            boolean cleared = SessionStore.clear(this);
+            showAuth();
+            statusText.setText(cleared
+                    ? "La session chiffrée n’a pas pu être lue; reconnectez-vous."
+                    : "La session n’a pas pu être lue ni supprimée du stockage local. Réessayez ou effacez les données de l’application.");
+            return;
+        }
         showAuth();
     }
 
@@ -102,6 +124,7 @@ public final class MainActivity extends Activity {
         card.setBackgroundColor(PANEL);
         TextView brand = text("◈  CodeShield AI", 20, ACCENT);
         card.addView(brand);
+        card.addView(text("Onadja production.BF", 11, MUTED));
         card.addView(text("SÉCURITÉ DU CODE · EN LOCAL", 11, ACCENT));
         card.addView(text(registerMode ? "Créez votre espace." : "Protégez votre code.", 28, TEXT));
         card.addView(text("Analysez vos projets et examinez chaque résultat avant d’agir.", 15, MUTED));
@@ -112,6 +135,9 @@ public final class MainActivity extends Activity {
         card.addView(passwordInput);
         Button submit = button(registerMode ? "Créer mon compte" : "Se connecter");
         card.addView(submit);
+        connectionButton = button("Tester la connexion à l’API");
+        card.addView(connectionButton);
+        card.addView(text("Serveur configuré : " + BuildConfig.API_BASE_URL, 12, MUTED));
         Button toggle = new Button(this);
         toggle.setText(registerMode ? "J’ai déjà un compte" : "Créer un compte");
         toggle.setTextColor(ACCENT);
@@ -123,6 +149,7 @@ public final class MainActivity extends Activity {
         root.addView(scroll);
         setContentView(root);
         submit.setOnClickListener(v -> authenticate());
+        connectionButton.setOnClickListener(v -> testBackendConnection());
         toggle.setOnClickListener(v -> {
             registerMode = !registerMode;
             showAuth();
@@ -136,15 +163,19 @@ public final class MainActivity extends Activity {
         try {
             body.put("email", mail);
             body.put("password", password);
-        } catch (Exception ignored) {
+        } catch (Exception exception) {
+            showError(exception);
             return;
         }
         statusText.setText("Connexion sécurisée…");
         worker.execute(() -> {
             try {
                 JSONObject result = api("/api/auth/" + (registerMode ? "register" : "login"), "POST", body.toString(), null);
-                token = result.getString("token");
-                email = result.getString("email");
+                String newToken = result.getString("token");
+                String newEmail = result.getString("email");
+                SessionStore.save(this, newToken, newEmail);
+                token = newToken;
+                email = newEmail;
                 runOnUiThread(this::showDashboard);
             } catch (Exception ex) {
                 showError(ex);
@@ -157,6 +188,7 @@ public final class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         LinearLayout content = newColumn();
         content.addView(text("◈  CodeShield AI", 20, ACCENT));
+        content.addView(text("Onadja production.BF", 11, MUTED));
         content.addView(text("Bonjour, " + email, 16, MUTED));
         content.addView(text("Analyser un projet", 25, TEXT));
         Button wifiScanner = button("WIFI REAL CODE · Scanner les réseaux proches");
@@ -197,14 +229,80 @@ public final class MainActivity extends Activity {
         logout.setBackgroundColor(Color.TRANSPARENT);
         content.addView(logout);
         logout.setOnClickListener(v -> {
-            token = null;
-            showAuth();
+            worker.execute(() -> {
+                try {
+                    if (token != null) api("/api/auth/logout", "POST", "{}", token);
+                } catch (Exception exception) {
+                    runOnUiThread(() -> Toast.makeText(this, "Déconnexion locale; le serveur n’a pas confirmé la révocation.", Toast.LENGTH_LONG).show());
+                } finally {
+                    token = null;
+                    email = null;
+                    boolean cleared = SessionStore.clear(this);
+                    runOnUiThread(() -> {
+                        showAuth();
+                        if (!cleared) {
+                            statusText.setText("Impossible d’effacer la session chiffrée locale.");
+                        }
+                    });
+                }
+            });
         });
         scroll.addView(content);
         root.addView(scroll);
         setContentView(root);
         analyze.setOnClickListener(v -> analyzePastedCode());
         loadProjects();
+    }
+
+    private void testBackendConnection() {
+        connectionButton.setEnabled(false);
+        statusText.setText("Vérification de " + BuildConfig.API_BASE_URL + "…");
+        worker.execute(() -> {
+            try {
+                JSONObject health = api("/api/health", "GET", null, null);
+                String result = "API joignable · " + health.optString("service") + " · état " + health.optString("status");
+                runOnUiThread(() -> statusText.setText(result));
+            } catch (Exception exception) {
+                String result = connectionFailureMessage(exception);
+                runOnUiThread(() -> statusText.setText(result));
+            } finally {
+                runOnUiThread(() -> connectionButton.setEnabled(true));
+            }
+        });
+    }
+
+    private String connectionFailureMessage(Exception exception) {
+        String host = Uri.parse(BuildConfig.API_BASE_URL).getHost();
+        if (exception instanceof UnknownHostException) {
+            return "Nom d’hôte introuvable. Vérifiez l’URL du backend configurée : " + BuildConfig.API_BASE_URL;
+        }
+        if (exception instanceof ConnectException) {
+            if ("10.10.2.2".equals(host)) {
+                return "10.10.2.2 n’est pas l’alias Android Emulator. Utilisez 10.0.2.2 pour l’émulateur; pour un téléphone physique, utilisez l’IP LAN du serveur et démarrez l’API sur une interface joignable.";
+            }
+            if ("10.0.2.2".equals(host)) {
+                return "10.0.2.2 est réservé à l’émulateur Android. Sur téléphone physique, configurez l’adresse IP LAN du serveur; celui-ci doit écouter sur cette interface.";
+            }
+            if ("localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host)) {
+                return "Cette adresse désigne l’appareil lui-même. Pour l’émulateur utilisez 10.0.2.2; pour un téléphone, configurez l’IP LAN du serveur ou une URL HTTPS distante.";
+            }
+            return "Connexion refusée à " + BuildConfig.API_BASE_URL + ". Vérifiez que le backend écoute sur le port configuré et que le pare-feu autorise la connexion.";
+        }
+        if (exception instanceof SocketTimeoutException) {
+            return "Délai de connexion dépassé. Vérifiez le réseau, le port du backend et les règles de pare-feu.";
+        }
+        if (exception instanceof SSLHandshakeException) {
+            return "Échec de la négociation HTTPS. Vérifiez le certificat TLS et l’URL du backend.";
+        }
+        String detail = exception.getMessage();
+        if (detail != null && detail.toLowerCase(java.util.Locale.ROOT).contains("cleartext")) {
+            return "HTTP en clair bloqué. Cette configuration de développement autorise HTTP uniquement en build Debug; les builds Release doivent utiliser HTTPS.";
+        }
+        String device = Build.FINGERPRINT != null && Build.FINGERPRINT.startsWith("generic")
+                ? "émulateur"
+                : "appareil physique";
+        return "Échec du test API depuis l’" + device + " : "
+                + (detail == null ? exception.getClass().getSimpleName() : detail);
     }
 
     private void loadProjects() {
