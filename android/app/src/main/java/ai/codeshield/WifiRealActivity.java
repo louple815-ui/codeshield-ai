@@ -45,7 +45,7 @@ public final class WifiRealActivity extends Activity {
     private LinearLayout resultsContainer;
     private TextView statusView;
     private EditText searchInput;
-    private View codeSourceView;
+    private TextView codeSourceView;
     private boolean receiverRegistered;
     private boolean scanPending;
     private boolean scanUpdated;
