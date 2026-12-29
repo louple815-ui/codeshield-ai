@@ -30,6 +30,15 @@ For Android, open `android/` in Android Studio (AGP 9.0.0, Gradle 9.9.4, compile
 
 `.github/workflows/android-build.yml` runs on every push or via **Actions → Android build → Run workflow**. It sets up JDK 17, Python, the Android SDK 36 platform/build tools, accepts SDK licenses, downloads the pinned Gradle distribution and verifies its SHA-256 before generating the Gradle Wrapper. It runs backend, Wi-Fi rule, and Android unit-test tasks, then builds a Debug APK, Release APK, and Release AAB. APKs, AAB, build report, and generated Wrapper are uploaded as the `codeshield-android-*` workflow artifact for 30 days.
 
+Verified build: [Actions run 52438351908](https://github.com/louple815-ui/codeshield-ai/actions/runs/52438351908). Download artifact [`codeshield-android-8`](https://github.com/louple815-ui/codeshield-ai/actions/runs/52438351908/artifacts/18109677521) for:
+
+- `android/app/build/outputs/apk/debug/app-debug.apk`
+- `android/app/build/outputs/apk/release/app-release-unsigned.apk`
+- `android/app/build/outputs/bundle/release/app-release.aab`
+- `artifacts/android-build-report.txt`
+
+The verified run used JDK 17 and Android SDK 36; all backend, Wi-Fi, Android unit-test, APK, and AAB tasks passed. The release outputs are unsigned because no Android signing secrets are configured in this repository.
+
 To sign Release outputs, add these repository Actions secrets: `ANDROID_KEYSTORE_BASE64` (base64-encoded JKS file), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. The keystore is decoded only into the runner’s temporary directory and secrets are passed only to Release build steps. Without all four secrets, the workflow still creates unsigned Release outputs and reports that they are unsigned; those files are not install-ready for distribution. No signing key is stored in this repository.
 
 This workspace has no Git metadata or configured GitHub remote, so the workflow cannot be triggered from this environment. After these files are pushed to a GitHub repository, the first Actions run will generate and use the standard Gradle Wrapper on the runner; its scripts and JAR are included in the downloadable artifact.
