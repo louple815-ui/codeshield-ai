@@ -1,0 +1,70 @@
+plugins {
+    id "com.android.application"
+}
+
+def wifiAuditAssetDir = layout.buildDirectory.dir("generated/wifiAuditAssets")
+def releaseKeystore = System.getenv("CODESHIELD_RELEASE_KEYSTORE")
+def releaseStorePassword = System.getenv("CODESHIELD_RELEASE_STORE_PASSWORD")
+def releaseKeyAlias = System.getenv("CODESHIELD_RELEASE_KEY_ALIAS")
+def releaseKeyPassword = System.getenv("CODESHIELD_RELEASE_KEY_PASSWORD")
+def releaseSigningReady = releaseKeystore &&
+        new File(releaseKeystore).isFile() &&
+        releaseStorePassword &&
+        releaseKeyAlias &&
+        releaseKeyPassword
+
+tasks.register("copyWifiAuditSource", Copy) {
+    from("src/main/java/ai/codeshield/WifiSecurityChecks.java")
+    into(wifiAuditAssetDir)
+}
+
+android {
+    namespace "ai.codeshield"
+    compileSdk 36
+
+    signingConfigs {
+        if (releaseSigningReady) {
+            create("release") {
+                storeFile file(releaseKeystore)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
+    defaultConfig {
+        applicationId "ai.codeshield"
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName "0.1.0"
+        buildConfigField "String", "API_BASE_URL", "\"${providers.gradleProperty('apiBaseUrl').getOrElse('http://10.0.2.2:8080')}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main.assets.srcDir(wifiAuditAssetDir)
+    }
+
+    buildTypes {
+        release {
+            if (releaseSigningReady) {
+                signingConfig signingConfigs.getByName("release")
+            }
+            minifyEnabled false
+        }
+    }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("copyWifiAuditSource")
+}

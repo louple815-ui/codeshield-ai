@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1017">
+    <meta name="description" content="Analyse de sécurité locale de vos projets de code.">
+    <title>CodeShield AI — Sécurité du code</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <section id="auth-view" class="auth-shell">
+        <div class="auth-brand"><span class="brand-mark">C</span><span>CodeShield <em>AI</em></span></div>
+        <div class="auth-card">
+          <div class="eyebrow">SÉCURITÉ DU CODE · EN LOCAL</div>
+          <h1 id="auth-title">Protégez votre code.</h1>
+          <p id="auth-description">Analysez vos projets et examinez chaque résultat avant d’agir.</p>
+          <form id="auth-form">
+            <label for="email">Adresse e-mail</label>
+            <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="vous@exemple.fr">
+            <label for="password">Mot de passe</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024" placeholder="12 caractères minimum" minlength="12">
+            <button id="auth-submit" class="button button-primary button-wide" type="submit">Se connecter <span>→</span></button>
+          </form>
+          <div id="auth-error" class="message error-message" role="alert" hidden></div>
+          <p class="switch-auth"><span id="switch-copy">Pas encore de compte ?</span> <button id="switch-auth" class="text-button" type="button">Créer un compte</button></p>
+          <p class="local-note"><span class="status-dot"></span> Vos fichiers ne quittent pas ce serveur.</p>
+        </div>
+        <footer>CODE SHIELD AI <span>·</span> ANALYSE DÉFENSIVE ET LOCALE</footer>
+      </section>
+
+      <section id="app-view" class="app-shell" hidden>
+        <aside class="sidebar">
+          <div class="auth-brand"><span class="brand-mark">C</span><span>CodeShield <em>AI</em></span></div>
+          <div class="side-label">ESPACE DE TRAVAIL</div>
+          <button class="nav-item active" data-view="dashboard"><span class="nav-icon">◈</span> Vue d’ensemble</button>
+          <button class="nav-item" data-view="projects"><span class="nav-icon">▤</span> Projets <span id="project-count" class="nav-count">0</span></button>
+          <button class="nav-item" data-view="findings"><span class="nav-icon">⌁</span> Rapports</button>
+          <button class="nav-item" data-view="wifi"><span class="nav-icon">⌁</span> WIFI REAL CODE</button>
+          <div class="side-bottom">
+            <div class="safe-card"><span class="status-dot"></span><strong>Analyse locale</strong><small>Les sources ne sont jamais exécutées.</small></div>
+            <button id="theme-toggle" class="nav-item"><span class="nav-icon">◐</span> Apparence : <span id="theme-label">sombre</span></button>
+            <button id="logout" class="nav-item"><span class="nav-icon">↪</span> Déconnexion</button>
+          </div>
+        </aside>
+
+        <main class="main-content">
+          <header class="topbar">
+            <div class="crumb">CodeShield <span>/</span> <strong id="crumb-title">Vue d’ensemble</strong></div>
+            <div class="user-chip"><span id="user-initial" class="avatar">C</span><span id="user-email">Compte</span></div>
+          </header>
+          <div id="page-content" class="page-content">
+            <div class="page-heading">
+              <div><div class="eyebrow">ESPACE DE TRAVAIL PERSONNEL</div><h1>Vue d’ensemble<span class="heading-dot">.</span></h1><p>Une lecture claire de la sécurité de vos projets.</p></div>
+              <button id="new-project" class="button button-primary"><span>＋</span> Analyser un projet</button>
+            </div>
+            <section class="metrics" aria-label="Résumé">
+              <article class="metric-card"><div class="metric-top">PROJETS ANALYSÉS <span>◈</span></div><div id="metric-projects" class="metric-value">—</div><div class="metric-foot">dans votre espace</div></article>
+              <article class="metric-card"><div class="metric-top">ALERTES À EXAMINER <span class="metric-alert">⌁</span></div><div id="metric-alerts" class="metric-value">—</div><div class="metric-foot">issues des règles locales</div></article>
+              <article class="metric-card"><div class="metric-top">DERNIÈRE ANALYSE <span>◷</span></div><div id="metric-last" class="metric-value metric-date">—</div><div class="metric-foot">aucune analyse masquée</div></article>
+            </section>
+            <section class="panel project-panel">
+              <div class="panel-heading"><div><div class="eyebrow">VOTRE ESPACE</div><h2>Projets récents</h2></div><button class="text-button" data-view="projects">Tous les projets <span>→</span></button></div>
+              <div id="project-list" class="project-list"><div class="empty-state"><div class="empty-icon">⌘</div><strong>Aucun projet pour l’instant</strong><p>Importez une archive ZIP ou collez du code pour lancer votre première analyse.</p><button class="button button-secondary" id="empty-new-project">Ajouter un projet</button></div></div>
+            </section>
+            <section class="trust-strip"><span>◈</span><p><strong>Des résultats vérifiables.</strong> Une alerte est une correspondance de règle à examiner, pas une preuve d’exploitabilité. Les dépendances ne sont pas vérifiées auprès d’une base d’avis externe.</p></section>
+          </div>
+          <div id="wifi-page" class="page-content wifi-page" hidden>
+            <div class="page-heading">
+              <div><div class="eyebrow">LECTURE RADIO · SANS INTERACTION</div><h1>WIFI REAL CODE<span class="heading-dot">.</span></h1><p>Ce navigateur ne peut pas lire les résultats du scan Wi‑Fi système.</p></div>
+            </div>
+            <section class="panel wifi-unavailable">
+              <div class="wifi-state"><span class="wifi-state-mark">—</span><div><strong>Indisponible sur le Web</strong><small>Aucun scan n’a été lancé depuis cette page.</small></div></div>
+              <div class="wifi-technical-grid">
+                <div><span>SSID / BSSID</span><strong>Indisponibles</strong></div>
+                <div><span>Fréquence / canal / signal</span><strong>Indisponibles</strong></div>
+                <div><span>Protection annoncée</span><strong>Non évaluée</strong></div>
+                <div><span>Date d’observation</span><strong>Aucune donnée</strong></div>
+              </div>
+              <p>Les navigateurs Web n’exposent pas l’API native de scan Wi‑Fi d’Android. Pour des résultats réels, utilisez l’écran WIFI REAL CODE de l’application Android et accordez les permissions système demandées. Aucun réseau d’exemple ou résultat estimé n’est affiché ici.</p>
+            </section>
+            <section class="trust-strip"><span>◈</span><p><strong>Contrôle passif uniquement.</strong> Le scan Android lit les capacités annoncées par les points d’accès; il ne tente aucune connexion, ne contourne pas l’authentification et ne révèle aucun mot de passe.</p></section>
+          </div>
+        </main>
+      </section>
+
+      <dialog id="project-dialog" class="dialog">
+        <form id="project-form" class="dialog-card" method="dialog">
+          <div class="dialog-top"><div><div class="eyebrow">NOUVELLE ANALYSE</div><h2>Ajouter un projet</h2></div><button type="button" class="close-button" id="close-dialog" aria-label="Fermer">×</button></div>
+          <label for="project-name">Nom du projet</label><input id="project-name" name="projectName" maxlength="80" required placeholder="Mon application">
+          <div class="source-tabs"><button type="button" class="source-tab active" data-source="zip">Importer un ZIP</button><button type="button" class="source-tab" data-source="paste">Coller du code</button></div>
+          <div id="zip-source"><label for="zip-file" class="upload-zone"><span class="upload-icon">↑</span><strong>Choisir une archive ZIP</strong><small>30 Mo max · le code n’est pas exécuté</small><span id="zip-label" class="file-label">Sélectionner un fichier</span></label><input id="zip-file" type="file" accept=".zip,application/zip" hidden></div>
+          <div id="paste-source" hidden><label for="source-path">Nom du fichier</label><input id="source-path" value="main.py" maxlength="240" required><label for="source-code">Code source</label><textarea id="source-code" rows="9" spellcheck="false" placeholder="Collez un extrait de code à examiner…"></textarea></div>
+          <div id="project-error" class="message error-message" role="alert" hidden></div>
+          <div class="dialog-actions"><button type="button" class="button button-secondary" id="cancel-dialog">Annuler</button><button type="submit" class="button button-primary" id="start-scan">Lancer l’analyse <span>→</span></button></div>
+        </form>
+      </dialog>
+
+      <dialog id="scan-dialog" class="dialog">
+        <div class="dialog-card scan-card"><div class="eyebrow">RÉSULTATS DE L’ANALYSE</div><h2 id="scan-title">Analyse en cours</h2><p id="scan-subtitle" class="scan-subtitle">Lecture des fichiers source.</p>
+          <div id="scan-progress-wrap" class="progress-wrap"><div class="progress-label"><span id="progress-caption">Analyse en cours…</span><span id="progress-percent">0%</span></div><div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div><small id="progress-files">0 fichier traité</small></div>
+          <div id="findings-list" class="findings-list"></div>
+          <div class="dialog-actions"><button id="close-scan" class="button button-primary" type="button" disabled>Fermer</button></div>
+        </div>
+      </dialog>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </body>
+</html>
